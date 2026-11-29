@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Przepraszam 💜</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    background: linear-gradient(135deg, #4b1d7a, #8b2fc9, #d63fa4, #ff7ab8, #8b2fc9, #4b1d7a);
+    background-size: 400% 400%; animation: bg 24s ease-in-out infinite;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #fff;
+  }
+  @keyframes bg { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+  .glow { position: fixed; border-radius: 50%; filter: blur(60px); opacity: .45; pointer-events: none; animation: breathe 9s ease-in-out infinite; }
+  .glow.a { width: 45vmax; height: 45vmax; left: -10vmax; top: -10vmax; background: #ff9bd1; }
+  .glow.b { width: 40vmax; height: 40vmax; right: -12vmax; bottom: -12vmax; background: #b277ff; animation-delay: -4s; }
+  @keyframes breathe { 0%,100% { transform: scale(1); opacity: .35; } 50% { transform: scale(1.18); opacity: .55; } }
+  .layer { position: fixed; inset: 0; pointer-events: none; }
+
+  /* kwiaty */
+  .flower { position: absolute; will-change: transform; animation: bloom 1.8s cubic-bezier(.2,1.4,.4,1) both; }
+  .flower > .spin { width: 100%; height: 100%; animation: sway var(--sw, 7s) ease-in-out infinite alternate; animation-delay: var(--d, 0s); }
+  .flower svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 4px 8px rgba(60,0,80,.25)); }
+  .flower.rot > .spin { animation: turn var(--sw, 40s) linear infinite; }
+  @keyframes bloom { from { transform: scale(0) rotate(-120deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+  @keyframes sway { from { transform: rotate(-9deg) scale(.96); } to { transform: rotate(9deg) scale(1.04); } }
+  @keyframes turn { to { transform: rotate(360deg); } }
+
+  /* płatki */
+  .petal { position: absolute; top: -8vh; width: var(--s); height: calc(var(--s) * 1.35); border-radius: 80% 0 80% 0; background: linear-gradient(135deg, #fff, var(--c)); opacity: .85; animation: fallp var(--t) linear infinite; animation-delay: var(--d); }
+  @keyframes fallp {
+    0% { transform: translate3d(0,0,0) rotate(0) rotateX(0); }
+    50% { transform: translate3d(var(--x), 55vh, 0) rotate(240deg) rotateX(180deg); }
+    100% { transform: translate3d(calc(var(--x) * -.6), 112vh, 0) rotate(480deg) rotateX(360deg); }
+  }
+
+  /* serduszka */
+  .heart { position: absolute; bottom: -12vh; width: var(--s); height: var(--s); animation: rise var(--t) ease-in infinite; animation-delay: var(--d); opacity: 0; }
+  .heart.down { bottom: auto; top: -10vh; animation-name: drop; animation-timing-function: linear; }
+  .heart i { display: block; width: 100%; height: 100%; animation: wobble 2.4s ease-in-out infinite alternate, beat 1.2s ease-in-out infinite; }
+  .heart i, .orb i { background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 29'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='30%25' r='75%25'%3E%3Cstop offset='0' stop-color='%23ffd1e8'/%3E%3Cstop offset='.45' stop-color='%23ff4f9a'/%3E%3Cstop offset='1' stop-color='%23c2185b'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M23.6 0c-3.4 0-5.6 1.8-7.6 4.2C14 1.8 11.8 0 8.4 0 3.7 0 0 3.8 0 8.6c0 8.6 9.7 14.1 16 20.4 6.3-6.3 16-11.8 16-20.4C32 3.8 28.3 0 23.6 0z'/%3E%3C/svg%3E"); }
+  @keyframes rise { 0% { transform: translateY(0) scale(.4); opacity: 0; } 12% { opacity: .95; } 85% { opacity: .9; } 100% { transform: translateY(-122vh) scale(1.1); opacity: 0; } }
+  @keyframes drop { 0% { transform: translateY(0) scale(.6); opacity: 0; } 8% { opacity: .95; } 92% { opacity: .9; } 100% { transform: translateY(118vh) scale(1.1); opacity: 0; } }
+  @keyframes wobble { from { transform: translateX(-22px) rotate(-14deg); } to { transform: translateX(22px) rotate(14deg); } }
+  @keyframes beat { 0%,100% { scale: 1; } 50% { scale: 1.18; } }
+
+  /* serduszka krążące wokół pytania */
+  .orbits { position: absolute; inset: 0; pointer-events: none; }
+  .orb { position: absolute; left: 50%; top: 50%; width: 0; height: 0; animation: orbit var(--t) linear infinite; animation-direction: var(--dir, normal); }
+  .orb i { position: absolute; display: block; left: var(--r); top: 0; width: var(--s); height: var(--s); margin: calc(var(--s) / -2); animation: beat 1.1s ease-in-out infinite; animation-delay: var(--d); filter: drop-shadow(0 0 8px rgba(255,120,190,.9)); }
+  @keyframes orbit { to { transform: rotate(360deg); } }
+
+  /* pytanie */
+  .stage { position: fixed; inset: 0; display: grid; place-items: center; padding: 5vmin; z-index: 5; pointer-events: none; transition: opacity .6s; }
+  .stage.gone { opacity: 0; visibility: hidden; transition: opacity .6s, visibility 0s .6s; }
+  .float { position: relative; text-align: center; animation: drift 11s ease-in-out infinite; }
+  @keyframes drift {
+    0%,100% { transform: translate(0,0) rotate(-1deg); } 25% { transform: translate(2vw,-2.5vh) rotate(.8deg); }
+    50% { transform: translate(0,-4vh) rotate(-.6deg); } 75% { transform: translate(-2vw,-2vh) rotate(1deg); }
+  }
+  .txt { font-weight: 700; color: #fff; text-shadow: 0 0 18px rgba(255,255,255,.7), 0 0 42px rgba(255,79,154,.85), 0 6px 26px rgba(70,0,90,.6); }
+  .txt .w { display: inline-block; white-space: nowrap; margin: 0 .14em; }
+  .txt .l { display: inline-block; animation: letter 3.2s ease-in-out infinite; animation-delay: calc(var(--i) * 90ms); }
+  @keyframes letter { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-.14em) rotate(2deg); } }
+  #q { font-size: clamp(1.9rem, 6vw, 4.4rem); line-height: 1.25; max-width: 14em; margin: 0 auto; }
+  #hint { min-height: 1.6em; margin-top: 1rem; font-size: clamp(1rem, 2.4vw, 1.5rem); text-shadow: 0 2px 12px rgba(70,0,90,.7); }
+  .btns { display: flex; gap: clamp(.6rem, 2vw, 1.4rem); justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 1.6rem; pointer-events: auto; }
+  .btn {
+    font: inherit; font-weight: 700; font-size: clamp(1rem, 2.6vw, 1.5rem); color: #fff; cursor: pointer;
+    padding: .85em 1.7em; border-radius: 999px; border: 2px solid rgba(255,255,255,.7);
+    background: rgba(255,255,255,.16); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 8px 28px rgba(80,0,100,.35); transition: transform .35s cubic-bezier(.3,1.5,.5,1), background .2s;
+  }
+  .btn:hover { background: rgba(255,255,255,.3); }
+  .btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  #yes { background: linear-gradient(135deg, #ff4f9a, #ff8fc7); border-color: #fff; position: relative; z-index: 20; transform-origin: center; }
+  #yes.full { position: fixed; inset: 0; width: 100%; height: 100%; border-radius: 0; font-size: 14vmin; z-index: 50; transform: none !important; animation: zoomin .5s ease-out; }
+  @keyframes zoomin { from { clip-path: circle(8% at 50% 50%); } to { clip-path: circle(150% at 50% 50%); } }
+
+  /* spadające emoji */
+  .fall { position: fixed; top: -12vh; z-index: 30; pointer-events: none; font-size: var(--s); animation: fallp var(--t) linear infinite; animation-delay: var(--d); }
+  .fall img { width: var(--s); height: auto; display: block; }
+
+  /* podziękowanie */
+  .thanks { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; padding: 6vmin; z-index: 40; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 1s; }
+  .thanks.show { opacity: 1; visibility: visible; }
+  .thanks .float { animation-duration: 9s; }
+  #thx { font-size: clamp(2.6rem, 9vw, 7rem); line-height: 1.15; }
+  #thx2 { margin-top: .6em; font-size: clamp(1.8rem, 5vw, 3.4rem); }
+</style>
+</head>
+<body>
+<div class="glow a"></div><div class="glow b"></div>
+<div class="layer" id="flowers"></div>
+<div class="layer" id="petals"></div>
+<div class="layer" id="hearts"></div>
+
+<div class="stage" id="stage">
+  <div class="float">
+    <div class="orbits" id="orbits"></div>
+    <h1 id="q" class="txt"></h1>
+    <p id="hint"></p>
+    <div class="btns" id="btns">
+      <button class="btn" id="yes" type="button">Tak 💜</button>
+      <button class="btn" id="no" type="button">Nie</button>
+      <button class="btn" id="think" type="button">Zastanowię się</button>
+    </div>
+  </div>
+</div>
+
+<div class="thanks" id="thanks">
+  <div class="float"><div id="thx" class="txt"></div><div id="thx2" class="txt">💜💖💜</div></div>
+</div>
+
+<script>
+/* ===== TUTAJ ZMIENIASZ TEKSTY ===== */
+const QUESTION   = "Przepraszam, czy możesz mi wybaczyć?";
+const THANKS     = "Dziękuję, kocham cię";
+// Emoji spadające, gdy ktoś kliknie "Tak" od razu (możesz podmienić):
+const RAIDEN     = ["⚡", "💜", "🟣", "⛈️", "🗡️", "🌸"];
+// Chcesz prawdziwy obrazek Raiden Shogun? Wrzuć plik np. raiden.png obok index.html i wpisz: "raiden.png"
+const RAIDEN_IMG = "";
+// Teksty pod pytaniem po kliknięciu "Nie" / "Zastanowię się":
+const HINTS = ["Na pewno? 🥺", "Kliknij jeszcze raz… tak? 💜", "Proszę… 🥹", "Tak wygląda ładniej 😌", "No weź… 💖", "Nie ma ucieczki 😏", "Tak jest tylko jedno 🌸", "Poddaj się 💜"];
+/* ==================================== */
+
+const $ = id => document.getElementById(id);
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+function waveText(el, text) {
+  el.innerHTML = ""; let i = 0;
+  text.split(" ").forEach(word => {
+    const w = document.createElement("span"); w.className = "w";
+    [...word].forEach(ch => { const s = document.createElement("span"); s.className = "l"; s.textContent = ch; s.style.setProperty("--i", i++); w.appendChild(s); });
+    el.appendChild(w); i++;
+  });
+  el.setAttribute("aria-label", text);
+}
+waveText($("q"), QUESTION);
+
+/* kwiaty */
+const PALETTES = [["#ffffff","#ffc2e0","#ffd54f"],["#ffe0f0","#ff7ab8","#fff176"],["#f3d9ff","#b266ff","#ffe082"],["#fff0f6","#ff5fa2","#ffb300"],["#e9d5ff","#9c4dff","#fff59d"],["#ffd6e8","#e91e8c","#ffee58"]];
+function flowerSVG(kind) {
+  const [light, main, core] = pick(PALETTES);
+  const n = kind === "daisy" ? 14 : pick([6, 8, 10]);
+  let p = "";
+  for (let i = 0; i < n; i++) {
+    const a = (360 / n) * i;
+    p += kind === "daisy"
+      ? `<ellipse cx="50" cy="22" rx="5.5" ry="19" fill="${light}" stroke="${main}" stroke-width=".6" transform="rotate(${a} 50 50)"/>`
+      : `<path d="M50 50 C28 40 32 6 50 4 C68 6 72 40 50 50Z" fill="${main}" transform="rotate(${a} 50 50)"/><path d="M50 48 C38 38 40 14 50 12 C60 14 62 38 50 48Z" fill="${light}" opacity=".75" transform="rotate(${a} 50 50)"/>`;
+  }
+  const dots = Array.from({ length: 7 }, (_, i) => { const a = i * 51.4 * Math.PI / 180, r = i ? 6 : 0; return `<circle cx="${50 + Math.cos(a) * r}" cy="${50 + Math.sin(a) * r}" r="2.4" fill="#e08a00" opacity=".55"/>`; }).join("");
+  return `<svg viewBox="0 0 100 100">${p}<circle cx="50" cy="50" r="${kind === "daisy" ? 11 : 9}" fill="${core}"/>${dots}</svg>`;
+}
+function addFlower(x, y, size, delay) {
+  const f = document.createElement("div"), rot = Math.random() < .35;
+  f.className = "flower" + (rot ? " rot" : "");
+  f.style.cssText = `left:${x}%;top:${y}%;width:${size}px;height:${size}px;margin:${-size/2}px 0 0 ${-size/2}px;animation-delay:${delay}s;--d:${-rnd(0,6)}s;--sw:${rot ? rnd(30,60) : rnd(5,9)}s;`;
+  f.innerHTML = `<div class="spin">${flowerSVG(pick(["daisy","rose","rose"]))}</div>`;
+  $("flowers").appendChild(f);
+}
+function plantFlowers() {
+  $("flowers").innerHTML = "";
+  const W = innerWidth, H = innerHeight;
+  const count = Math.min(46, Math.max(18, Math.round(W * H / 30000)));
+  const cols = Math.ceil(Math.sqrt(count * W / H)), rows = Math.ceil(count / cols);
+  let k = 0;
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++)
+    addFlower(((c + .5) / cols) * 100 + rnd(-5, 5), ((r + .5) / rows) * 100 + rnd(-6, 6), rnd(40, 110), 0.15 * k++ % 4);
+  [[4,6],[96,8],[5,94],[95,93]].forEach(([x, y], i) => addFlower(x, y, rnd(150, 210), .4 + i * .2));
+}
+function petals(n = 50) {
+  const box = $("petals"), cols = ["#ffc2e0", "#ff9bd1", "#e0b3ff", "#ffffff"];
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement("div"); p.className = "petal";
+    p.style.cssText = `left:${rnd(0,100)}%;--s:${rnd(10,22)}px;--c:${pick(cols)};--t:${rnd(9,17)}s;--d:${-rnd(0,17)}s;--x:${rnd(-14,14)}vw;`;
+    box.appendChild(p);
+  }
+}
+function hearts(n = 44) {
+  const box = $("hearts");
+  for (let i = 0; i < n; i++) {
+    const h = document.createElement("div"); h.className = "heart" + (i % 2 ? " down" : "");
+    h.style.cssText = `left:${rnd(0,97)}%;--s:${rnd(16,46)}px;--t:${rnd(8,16)}s;--d:${-rnd(0,16)}s;`;
+    h.innerHTML = `<i style="animation-delay:${-rnd(0,3)}s,${-rnd(0,2)}s"></i>`;
+    box.appendChild(h);
+  }
+}
+function orbits() {
+  const box = $("orbits");
+  for (let i = 0; i < 9; i++) {
+    const o = document.createElement("div"); o.className = "orb", big = i % 3 === 0;
+    o.style.cssText = `--t:${rnd(14,30)}s;--dir:${i % 2 ? "reverse" : "normal"};transform:rotate(${i * 40}deg);animation-delay:${-rnd(0,20)}s;`;
+    o.innerHTML = `<i style="--r:${rnd(30,48)}vmin;--s:${big ? rnd(30,44) : rnd(16,26)}px;--d:${-rnd(0,1)}s"></i>`;
+    box.appendChild(o);
+  }
+}
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(plantFlowers, 300); });
+plantFlowers(); petals(); hearts(); orbits();
+
+/* ===== LOGIKA PRZYCISKÓW ===== */
+let clicks = 0, yesScale = 1, noScale = 1, thinkScale = 1, done = false;
+const yes = $("yes"), no = $("no"), think = $("think"), hint = $("hint");
+
+function growYes() {
+  clicks++;
+  yesScale *= 1.4;
+  hint.textContent = HINTS[(clicks - 1) % HINTS.length];
+  if (yesScale > 14) { document.body.appendChild(yes); yes.classList.add("full"); return; }
+  yes.style.transform = `scale(${yesScale})`;
+}
+no.addEventListener("click", () => {
+  if (done) return;
+  noScale = Math.max(.5, noScale * .88);
+  no.style.transform = `scale(${noScale})`;
+  growYes();
+});
+think.addEventListener("click", () => {
+  if (done) return;
+  thinkScale = Math.max(.5, thinkScale * .88);
+  think.style.transform = `scale(${thinkScale})`;
+  growYes();
+});
+
+function rain(list, n, img) {
+  for (let i = 0; i < n; i++) {
+    const e = document.createElement("div"); e.className = "fall";
+    e.style.cssText = `left:${rnd(0,96)}%;--s:${rnd(26,64)}px;--t:${rnd(5,11)}s;--d:${-rnd(0,11)}s;--x:${rnd(-14,14)}vw;`;
+    if (img) e.innerHTML = `<img src="${img}" alt="">`; else e.textContent = pick(list);
+    document.body.appendChild(e);
+  }
+}
+yes.addEventListener("click", () => {
+  if (done) return;
+  done = true;
+  const instant = clicks === 0;
+  $("stage").classList.add("gone");
+  yes.style.display = "none";
+  waveText($("thx"), THANKS);
+  $("thanks").classList.add("show");
+  rain(["💖", "💜", "💗", "💕", "❤️"], instant ? 40 : 55);
+  if (instant) rain(RAIDEN, 55, RAIDEN_IMG || null);
+  hearts(30); petals(30);
+});
+</script>
+</body>
+</html>
